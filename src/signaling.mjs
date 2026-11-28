@@ -32,7 +32,7 @@ export function attachSignaling(server, getHosts, getUrls, trustedFile) {
     send(controller, { type: 'trust-status', saved: trusted.exists(), urls: getUrls() });
   const revoke = (code = 4001) => {
     ticket = '';
-    resume = '';
+    if (code !== 4010) resume = '';
     expires = 0;
     const old = phone;
     phone = null;
@@ -80,7 +80,12 @@ export function attachSignaling(server, getHosts, getUrls, trustedFile) {
             ) {
               role = 'controller';
               controller = ws;
-              send(ws, { type: 'authenticated', saved: trusted.exists(), urls: getUrls() });
+              send(ws, {
+                type: 'authenticated',
+                saved: trusted.exists(),
+                resumable: Boolean(resume),
+                urls: getUrls(),
+              });
             } else if (
               m.role === 'controller' &&
               isLoopback(req.socket.remoteAddress) &&

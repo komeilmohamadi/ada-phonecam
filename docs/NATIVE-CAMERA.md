@@ -1,43 +1,60 @@
-# OBS-independent Windows camera (experimental)
+# Integrated Windows camera (preview)
 
-This optional path uses the upstream UnityCapture DirectShow filter and pyvirtualcam sender. No OBS
-process is required. It is not an Ada-owned native DLL, signed kernel driver, or physical PnP device.
-Windows 10 desktop applications that accept DirectShow cameras may list the named device. Windows
-Camera, some Media Foundation applications, and Windows device settings may not list it. The modern
-MFCreateVirtualCamera API requires Windows build 22000 (Windows 11). Universal enumeration on Windows
-10 requires a different native driver strategy and device testing.
+Ada PhoneCam now installs and starts its optional DirectShow camera automatically. This is still a
+user-mode compatibility backend, not an Ada-owned signed kernel driver. Windows 10 Camera and some
+Media Foundation clients may not enumerate it. No OBS, Unity Editor, Python, NumPy or pyvirtualcam
+installation is needed for the managed path. The registered filter is named `Ada PhoneCam`.
 
-## Setup
+## Install and use
 
-1. If the Stage 6 OBS alias was installed, remove it with `Virtual-Camera.cmd Remove` in Administrator
-   PowerShell to avoid two devices named Ada PhoneCam. This does not remove OBS Virtual Camera.
-2. Obtain UnityCapture from its upstream repository: <https://github.com/schellingb/UnityCapture>.
-   Review the download and keep its Install directory in a permanent location. This update does not
-   download, redistribute, or verify the external DLLs. If UnityCapture is already in use, do not
-   overwrite that installation: the custom-name installer changes its existing registration.
-3. Run the upstream `InstallCustomName.bat` as Administrator and enter `Ada PhoneCam` as the name.
-   Use the upstream uninstall script to remove it when no other workflow depends on it. Run
-   `Native-Camera.cmd Status` to inspect the named DirectShow entries and separate PnP enumeration.
-4. Install 64-bit Python 3.12 from <https://www.python.org/downloads/> with its Windows launcher.
-   In normal, non-elevated PowerShell run `Native-Camera.cmd Setup`. This creates an isolated virtual
-   environment under runtime and installs pinned external packages; it requires internet only for setup.
-5. Start Ada PhoneCam with Start.bat, pair a phone, and start its camera. Run
-   `Native-Camera.cmd Start` in another normal PowerShell window. Enable Windows camera output in
-   the desktop studio. Restart the target program and select Ada PhoneCam.
-6. Disable the output in the studio and press Ctrl+C in the helper when finished. Closing the studio
-   or loss of fresh frames produces black output after the frame timeout. The helper must stay open.
+- The first `Start.bat` after this upgrade offers automatic camera setup if it is not already
+  installed or deferred. `Install.bat` also includes setup. Approve the Windows administrator prompt
+  for filter registration. If setup fails or is declined, WebRTC remains usable. To retry later,
+  stop the server and run `Native-Camera.cmd Install`.
+- Windows x64 and the built-in .NET Framework 4.x compiler are required. Internet is required only
+  for the first download of the pinned upstream filter binaries. Setup verifies the Git blob IDs
+  before registration and keeps the DLLs under Program Files. It refuses existing conflicting
+  UnityCapture registrations or an old Ada alias rather than replacing them.
+- If the old OBS alias was actually registered, remove it using `Virtual-Camera.cmd Remove` as
+  Administrator first. If an independent UnityCapture installation is in use, do not remove it
+  without reviewing its other uses. Stop any legacy Python camera helper before starting Ada.
+- `Start.bat` starts the local server and its managed helper. Pair the phone and explicitly start
+  its camera. The Windows camera output checkbox in Studio is enabled by default; turn it off to
+  keep the video in Studio only. No separate helper terminal is required.
+- In a DirectShow-compatible application, select `Ada PhoneCam`. Close/reopen the target application
+  after installing. `Native-Camera.cmd Status` inspects registrations; actual video and Windows
+  Camera enumeration must be tested on the target Windows PC.
+- `Stop.bat` stops the managed helper with the server. To uninstall the camera, first stop the server
+  and close applications using the camera, then run `Native-Camera.cmd Remove` and approve the UAC
+  prompt. This does not remove the phone pairing, saved profiles, server or OBS.
 
-## Technical limits
+## Architecture and limits
 
-The optional sender copies decoded RGBA frames at a target of 1280 x 720 and up to 30 FPS, then uses
-local HTTPS with the existing CA, a short-lived native reader session, and an in-memory latest frame.
-Only the local studio origin can publish frames. No frame files, additional phone peer connection,
-network relay, or video re-encoding is used. CPU, memory bandwidth, latency and achieved FPS need
-measurement on Windows. The native output currently uses aspect-fit video without the OBS-specific
-rotation/mirror settings, and carries video only. The existing clean feed is unchanged. Camera output
-is off by default and is never restored automatically from browser storage.
+Studio provides live RGBA frames to the existing loopback-only native endpoint. The server owns a
+short-lived reader session and sends at most one pending fixed-size frame through a pipe to the Ada
+C# bridge, compiled locally using the Windows .NET Framework compiler. The bridge communicates with
+UnityCapture using its shared-memory protocol, including the required bottom-up row order. Missing
+or stale frames are replaced with opaque black; the filter has a finite stale timeout and may show
+its own fallback pattern if the helper stops. The current camera target remains 1280 x 720 at up to
+30 FPS, video only, regardless of the WebRTC input target. Real frame rate and latency need Windows
+measurement. The browser must stay open to receive the phone stream. The separate legacy Python
+sender source remains for reference, but is not used by normal setup or start.
 
-References: [UnityCapture](https://github.com/schellingb/UnityCapture),
-[pyvirtualcam](https://github.com/letmaik/pyvirtualcam),
-[Microsoft MFCreateVirtualCamera](https://learn.microsoft.com/en-us/windows/win32/api/mfvirtualcamera/nf-mfvirtualcamera-mfcreatevirtualcamera).
-External components retain their own licenses and distribution terms. No external binaries are bundled.
+The automatic installation does not provide a signed AVStream/PnP driver. Microsoft documents
+MFCreateVirtualCamera as available from Windows build 22000. A full Windows 10 system camera requires
+native driver development, WDK compilation, compatible signed binaries, and Windows hardware tests.
+Do not disable Secure Boot or signature enforcement to install this preview.
+
+## Third-party filter
+
+The DirectShow filter is UnityCapture by Bernhard Schelling, based on UnityCam by Yamen Saraiji.
+Upstream source: <https://github.com/schellingb/UnityCapture/tree/3ed54c325e0ad71afcf4f246c07e5e17b3d7f2d2>.
+The filter is MIT licensed according to upstream documentation; the Unity plugin uses the zlib
+license. Ada does not redistribute the binaries in this update; the installer downloads the original
+pinned DLLs. The C# sender implements the published shared-memory protocol, not the Unity plugin.
+
+Microsoft references:
+
+- <https://learn.microsoft.com/en-us/windows/win32/api/mfvirtualcamera/nf-mfvirtualcamera-mfcreatevirtualcamera>
+- <https://learn.microsoft.com/en-us/windows-hardware/drivers/stream/windows-10-technical-preview-camera-drivers-design-guide>
+- <https://learn.microsoft.com/en-us/windows-hardware/drivers/install/kernel-mode-code-signing-requirements--windows-vista-and-later->

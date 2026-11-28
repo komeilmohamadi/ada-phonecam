@@ -29,6 +29,7 @@ try {
     shutdownToken: runtime.token,
     instanceId: runtime.instanceId,
     onShutdown: shutdown,
+    managedCamera: true,
   });
   await app.listen();
   app.server.on('error', (error) => {
@@ -37,8 +38,8 @@ try {
   });
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
-  console.log(`Ada PhoneCam 0.7.3 is listening at https://localhost:${config.port}`);
-  console.log('Stage 7: themes, saved quality presets, and optional native camera output.');
+  console.log(`Ada PhoneCam 0.8.0 is listening at https://localhost:${config.port}`);
+  console.log('Stage 8 preview: integrated Windows camera setup and managed output.');
   console.log(
     'Install the local CA certificate before using HTTPS from a phone. See docs/HTTPS.md.',
   );

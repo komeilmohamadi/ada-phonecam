@@ -41,4 +41,9 @@ if (Get-Command Get-PnpDevice -ErrorAction SilentlyContinue) {
         Write-Host "PnP devices named Ada PhoneCam: $($pnp.Count) (DirectShow registration is separate)."
     } catch { Write-Warning "PnP enumeration unavailable: $($_.Exception.Message)" }
 }
+$project = Split-Path -Parent $PSScriptRoot
+$helper = Join-Path $project 'runtime\native-camera\AdaCameraBridge.exe'
+$marker = Join-Path $project 'runtime\native-camera\installed.json'
+Write-Host "Managed setup marker: $(Test-Path -LiteralPath $marker)"
+Write-Host "Compiled Ada helper: $(Test-Path -LiteralPath $helper)"
 Write-Host 'Registration does not prove video delivery. Test in a camera client.'

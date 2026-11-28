@@ -52,7 +52,7 @@ test('pairing is single-use, role-limited, revocable, and origin checked', async
   }
   const send = (ws, m) => ws.send(JSON.stringify(m));
   await assert.rejects(connect('https://attacker.example'), /403/);
-  const admin = await connect();
+  let admin = await connect();
   send(admin, { type: 'hello', role: 'controller' });
   await receive(admin, 'authenticated');
   send(admin, { type: 'pair' });
@@ -64,9 +64,9 @@ test('pairing is single-use, role-limited, revocable, and origin checked', async
   const rejected = new Promise((r) => bad.once('close', r));
   send(bad, { type: 'hello', role: 'phone', token: 'wrong' });
   assert.equal(await rejected, 4003);
-  const phone = await connect();
+  let phone = await connect();
   send(phone, { type: 'hello', role: 'phone', token });
-  const auth = await receive(phone, 'authenticated');
+  let auth = await receive(phone, 'authenticated');
   assert.equal(auth.resume.length, 64);
   await receive(admin, 'paired');
   send(phone, {
@@ -85,6 +85,16 @@ test('pairing is single-use, role-limited, revocable, and origin checked', async
   const replayClosed = new Promise((r) => replay.once('close', r));
   send(replay, { type: 'hello', role: 'phone', token });
   assert.equal(await replayClosed, 4003);
+  const refreshing = new Promise((resolve) => phone.once('close', resolve));
+  admin.close();
+  assert.equal(await refreshing, 4010);
+  admin = await connect();
+  send(admin, { type: 'hello', role: 'controller' });
+  assert.equal((await receive(admin, 'authenticated')).resumable, true);
+  phone = await connect();
+  send(phone, { type: 'hello', role: 'phone', token: auth.resume });
+  auth = await receive(phone, 'authenticated');
+  await receive(admin, 'paired');
   send(admin, { type: 'revoke' });
   await receive(admin, 'left');
   const old = await connect();

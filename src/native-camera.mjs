@@ -1,4 +1,5 @@
 import { isLoopback } from './network.mjs';
+import { randomBytes } from 'node:crypto';
 
 export const nativeWidth = 1280;
 export const nativeHeight = 720;
@@ -35,6 +36,13 @@ export function createFrameStore(now = Date.now) {
       deadline = now() + sessionMs;
       return true;
     },
+    release(token) {
+      if (owner !== token) return false;
+      owner = null;
+      deadline = 0;
+      clear();
+      return true;
+    },
     begin() {
       return active() ? revision : null;
     },
@@ -55,7 +63,7 @@ export function createFrameStore(now = Date.now) {
 export function createNativeCameraHandler() {
   const store = createFrameStore();
   let upload = false;
-  return async (request, response, pathname, port, send) => {
+  const handle = async (request, response, pathname, port, send) => {
     const reply = (status, data = '') => send(response, status, data);
     const host = `localhost:${port}`;
     if (!isLoopback(request.socket.remoteAddress) || request.headers.host !== host) {
@@ -125,4 +133,17 @@ export function createNativeCameraHandler() {
       upload = false;
     }
   };
+  handle.managedReader = () => {
+    const token = randomBytes(32).toString('hex');
+    return {
+      read() {
+        if (!store.register(token)) return null;
+        return store.read(token).frame;
+      },
+      close() {
+        store.release(token);
+      },
+    };
+  };
+  return handle;
 }

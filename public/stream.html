@@ -28,6 +28,7 @@
       <h1 id="title">Camera connection</h1>
       <p><a href="/">Network setup</a></p>
       <p id="status" role="status">Connecting...</p>
+      <button id="retry-connection" type="button" hidden>Retry connection</button>
       <section id="pairing" hidden>
         <label
           >Network address
@@ -56,6 +57,8 @@
           the current camera session.
         </p>
       </section>
+      <p id="playback-status" role="status">Waiting for a stream.</p>
+      <button id="retry-playback" type="button" hidden>Retry playback</button>
       <video id="video" autoplay muted playsinline controls></video
       ><button id="sound" hidden>Enable monitor audio</button>
       <section id="clean-feed" hidden aria-label="OBS clean feed">
@@ -78,9 +81,14 @@
       </section>
       <section id="native-camera" hidden aria-label="Windows camera output">
         <h2>Windows camera output</h2>
-        <p>Experimental local camera bridge. Requires the optional UnityCapture helper, not OBS.</p>
-        <label><input id="native-enabled" type="checkbox" /> Enable Windows camera output</label>
-        <p id="native-status" role="status">Output disabled.</p>
+        <p>
+          Managed Windows camera preview. No OBS or Python is required. Live video is sent
+          automatically when enabled.
+        </p>
+        <label
+          ><input id="native-enabled" type="checkbox" checked /> Enable Windows camera output</label
+        >
+        <p id="native-status" role="status">Waiting for live phone video.</p>
       </section>
       <section id="monitor" aria-label="Connection monitoring">
         <h2>Connection monitoring</h2>

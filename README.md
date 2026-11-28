@@ -2,7 +2,7 @@
 
 Turn an Android phone into a high-quality webcam for OBS over a local network.
 
-**Current release: stage 7 of 8.** Includes the HTTPS foundation, temporary QR pairing, a phone capture page, direct WebRTC video with optional microphone audio, capability-driven remote camera controls, and configurable video quality targets. Open `/studio` through localhost on the computer. See [streaming setup and validation limits](docs/STREAMING.md) and [camera controls](docs/CAMERA-CONTROLS.md). Real Android playback and physical camera changes remain required device tests. See [quality and latency](docs/QUALITY.md). Open the clean feed from the studio for OBS Window Capture; see [OBS setup](docs/OBS.md). Direct OBS Browser Source is not supported by this shared-stream path. See [monitoring and recovery](docs/STABILITY.md) and the [experimental named Windows camera bridge](docs/VIRTUAL-CAMERA.md), which requires OBS. Stage 7 adds [themes and saved presets](docs/INTERFACE.md) and an [experimental OBS-independent camera path](docs/NATIVE-CAMERA.md) using an external DirectShow filter. The 0.7.1 maintenance update adds [camera tuning and LAN diagnostics](docs/CAMERA-TUNING.md).
+**Current release: stage 8 integration preview (0.8.0).** Includes the HTTPS foundation, QR pairing with optional remembered phone, a phone capture page, direct WebRTC video with optional microphone audio, capability-driven remote camera controls, and configurable video quality targets. Open `/studio` through localhost on the computer. See [streaming setup and validation limits](docs/STREAMING.md) and [camera controls](docs/CAMERA-CONTROLS.md). Real Android playback and physical camera changes remain required device tests. See [quality and latency](docs/QUALITY.md). Open the clean feed from the studio for OBS Window Capture; see [OBS setup](docs/OBS.md). Direct OBS Browser Source is not supported by this shared-stream path. See [monitoring and recovery](docs/STABILITY.md) and the [experimental named Windows camera bridge](docs/VIRTUAL-CAMERA.md), which requires OBS. Stage 7 adds [themes and saved presets](docs/INTERFACE.md) and an [experimental OBS-independent camera path](docs/NATIVE-CAMERA.md) using an external DirectShow filter. The maintenance updates add [camera tuning and LAN diagnostics](docs/CAMERA-TUNING.md) and [remembered phones and full profiles](docs/REMEMBERED-PHONE.md). The 0.8.0 preview integrates [automatic Windows camera setup](docs/NATIVE-CAMERA.md), with no separately installed Python or OBS. Windows Camera compatibility is not yet verified.
 
 ## Requirements
 
@@ -21,7 +21,7 @@ Turn an Android phone into a high-quality webcam for OBS over a local network.
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\Trust-Certificate.ps1"
    ```
 
-4. Run `Start.bat`. The server starts in the background and opens `https://localhost:8443`. Restart the browser if it does not yet recognize the trusted certificate.
+4. Run `Start.bat`. If the optional Windows camera has not been installed, setup is offered once, including the pinned filter download and UAC registration. The server starts in the background and opens `https://localhost:8443`. Restart the browser if it does not yet recognize the trusted certificate.
 5. Use the dashboard to see the LAN addresses and download the public CA certificate. Follow [HTTPS setup](docs/HTTPS.md) before connecting an Android phone.
 6. Run `Stop.bat` to stop only this installation's server.
 

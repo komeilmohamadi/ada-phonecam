@@ -50,7 +50,8 @@ if (!isPhone && location.hostname === 'localhost' && location.pathname === '/stu
         ready =
           (await fetch('/api/native-camera/ready', { method: 'POST', headers })).status === 204;
         if (!ready) {
-          status.textContent = 'Start Native-Camera.cmd Start on this computer.';
+          status.textContent =
+            'Managed camera helper unavailable. Stop Ada and run Native-Camera.cmd Install if setup was deferred.';
           return;
         }
       }
@@ -76,7 +77,7 @@ if (!isPhone && location.hostname === 'localhost' && location.pathname === '/stu
       ready = response.status === 204;
       if (!ready) lastTime = -1;
       status.textContent = ready
-        ? 'Sending local 720p frames; confirm video in the target application.'
+        ? 'Ada PhoneCam: sending local 720p frames. Confirm video in the target camera application.'
         : 'Native helper is not ready. Retrying.';
     } catch {
       ready = false;
