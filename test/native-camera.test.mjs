@@ -42,7 +42,11 @@ test('native frame HTTP boundary rejects foreign origins, hosts and invalid size
   const server = http.createServer((req, res) => {
     handle(req, res, req.url, server.address().port, (response, status, value, type) => {
       response.writeHead(status, { 'Content-Type': type ?? 'text/plain' });
-      response.end(value);
+      response.end(
+        value && typeof value === 'object' && !Buffer.isBuffer(value)
+          ? JSON.stringify(value)
+          : value,
+      );
     }).catch(() => res.destroy());
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -80,6 +84,28 @@ test('native frame HTTP boundary rejects foreign origins, hosts and invalid size
     (await request('session', 'POST', { ...native, Host: `127.0.0.1:${port}` })).status,
     403,
   );
+  let enabled = 0;
+  let disabled = 0;
+  handle.setManagement({
+    enable: async () => {
+      enabled++;
+      return true;
+    },
+    disable: async () => {
+      disabled++;
+    },
+    status: () => ({ phase: 'off', installed: true }),
+  });
+  assert.equal(
+    (await request('output', 'POST', { ...browser, Origin: 'https://evil.test' })).status,
+    403,
+  );
+  assert.equal(enabled, 0);
+  assert.equal((await request('output', 'POST', browser)).status, 204);
+  assert.equal(enabled, 1);
+  assert.equal(JSON.parse((await request('status', 'POST', browser)).body).phase, 'off');
+  assert.equal((await request('output', 'DELETE', browser)).status, 204);
+  assert.equal(disabled, 1);
   assert.equal((await request('ready', 'POST', browser)).status, 409);
   assert.equal((await request('session', 'POST', native)).status, 204);
   assert.equal((await request('session', 'POST', { 'X-Ada-Native': other })).status, 409);

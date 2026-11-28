@@ -8,7 +8,13 @@ export function installDiagnostics(video) {
   network.textContent = 'LAN upload test starts once when the phone media connection opens.';
   const light = document.createElement('p');
   light.textContent = 'Waiting for video brightness samples.';
-  section.append(title, network, light);
+  const histogram = document.createElement('canvas');
+  histogram.width = 320;
+  histogram.height = 100;
+  histogram.className = 'brightness-histogram';
+  histogram.setAttribute('aria-label', 'Live brightness histogram from dark to bright');
+  const graph = histogram.getContext('2d');
+  section.append(title, network, light, histogram);
   video.after(section);
   const canvas = document.createElement('canvas');
   canvas.width = 64;
@@ -32,11 +38,26 @@ export function installDiagnostics(video) {
   const timer = setInterval(() => {
     if (!ctx || !video.srcObject || video.readyState < 2 || video.paused) {
       light.textContent = 'Waiting for live video brightness samples.';
+      graph?.clearRect(0, 0, histogram.width, histogram.height);
       return;
     }
     try {
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       const sample = luminanceSummary(ctx.getImageData(0, 0, canvas.width, canvas.height).data);
+      if (graph) {
+        graph.clearRect(0, 0, histogram.width, histogram.height);
+        const max = Math.max(1, ...sample.bins);
+        sample.bins.forEach((count, index) => {
+          const width = histogram.width / sample.bins.length;
+          const height = (count / max) * 78;
+          graph.fillStyle = '#67b7ff';
+          graph.fillRect(index * width + 2, 80 - height, width - 4, height);
+        });
+        graph.fillStyle = '#a8bdd8';
+        graph.font = '12px sans-serif';
+        graph.fillText('Dark', 2, 96);
+        graph.fillText('Bright', 280, 96);
+      }
       light.textContent = `Brightness: ${Math.round(sample.mean)}/255 | Histogram (dark to bright): ${sample.bins.join(' / ')}. ${sample.lowLight ? 'Dark scene: add light, try 30 FPS or the Low Noise preset.' : 'No dark-scene warning.'} This is not a sensor noise measurement.`;
     } catch {
       light.textContent = 'Brightness sampling unavailable.';

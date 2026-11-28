@@ -62,3 +62,7 @@ Monitoring helper tests exercise selected candidate-pair RTT, jitter and packet 
 ## Stage 7
 
 Tests cover theme storage fallback, quality preset validation, and native frame session ownership and expiration. Verify desktop and Android layouts, theme persistence, and actual video in Windows camera clients before release. See INTERFACE.md and NATIVE-CAMERA.md.
+
+## 0.9.0 desktop preview
+
+See [current validation and limitations](RELEASE-0.9.0.md). Earlier sections are historical.

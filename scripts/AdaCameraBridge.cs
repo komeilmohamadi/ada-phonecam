@@ -95,6 +95,8 @@ internal static class AdaCameraBridge
                     {
                         byte[] frame = new byte[FrameBytes];
                         byte[] flipped = new byte[FrameBytes];
+                        Console.Out.Write("ADA_CAMERA_READY\n");
+                        Console.Out.Flush();
                         while (ReadFrame(input, frame)) SendFrame(frame, flipped, want);
                         Array.Clear(frame, 0, frame.Length);
                         for (int i = 3; i < frame.Length; i += 4) frame[i] = 255;

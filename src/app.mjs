@@ -1,6 +1,6 @@
 import https from 'node:https';
 import { createNativeCameraHandler } from './native-camera.mjs';
-import { startManagedCamera } from './managed-camera.mjs';
+import { createManagedSession } from './managed-camera.mjs';
 import { attachSignaling } from './signaling.mjs';
 import { timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -54,6 +54,7 @@ export async function createApplication({
   onShutdown = () => {},
   log = console.log,
   managedCamera = false,
+  cameraSource = path.join(projectRoot, 'scripts', 'AdaCameraBridge.cs'),
 }) {
   let network = getNetwork(config.preferredAddress);
   let certificates = await ensureCertificates(
@@ -156,7 +157,7 @@ export async function createApplication({
     if (url.pathname === '/api/health')
       return send(response, 200, {
         app: 'ada-phonecam',
-        version: '0.8.0',
+        version: '0.9.0',
         instanceId,
         status: 'ok',
       });
@@ -164,7 +165,7 @@ export async function createApplication({
       const lanAvailable = config.host !== '127.0.0.1';
       return send(response, 200, {
         app: 'Ada PhoneCam',
-        version: '0.8.0',
+        version: '0.9.0',
         stage: 8,
         startedAt: startedAt.toISOString(),
         uptimeSeconds: Math.floor((Date.now() - startedAt.getTime()) / 1000),
@@ -248,12 +249,14 @@ export async function createApplication({
         });
       });
       if (managedCamera) {
-        managed = startManagedCamera({
+        managed = createManagedSession({
           executable: path.join(dataDir, 'native-camera', 'AdaCameraBridge.exe'),
           marker: path.join(dataDir, 'native-camera', 'installed.json'),
+          source: cameraSource,
           reader: nativeCamera.managedReader(),
           log,
         });
+        nativeCamera.setManagement(managed);
       }
       poll = setInterval(refreshNetwork, config.networkPollSeconds * 1000);
       poll.unref();

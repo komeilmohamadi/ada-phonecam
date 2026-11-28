@@ -1,32 +1,48 @@
 # Integrated Windows camera (preview)
 
-Ada PhoneCam now installs and starts its optional DirectShow camera automatically. This is still a
+Ada PhoneCam includes an explicitly installed, opt-in DirectShow camera. This is still a
 user-mode compatibility backend, not an Ada-owned signed kernel driver. Windows 10 Camera and some
 Media Foundation clients may not enumerate it. No OBS, Unity Editor, Python, NumPy or pyvirtualcam
 installation is needed for the managed path. The registered filter is named `Ada PhoneCam`.
 
 ## Install and use
 
-- The first `Start.bat` after this upgrade offers automatic camera setup if it is not already
-  installed or deferred. `Install.bat` also includes setup. Approve the Windows administrator prompt
-  for filter registration. If setup fails or is declined, WebRTC remains usable. To retry later,
-  stop the server and run `Native-Camera.cmd Install`.
-- Windows x64 and the built-in .NET Framework 4.x compiler are required. Internet is required only
-  for the first download of the pinned upstream filter binaries. Setup verifies the Git blob IDs
-  before registration and keeps the DLLs under Program Files. It refuses existing conflicting
-  UnityCapture registrations or an old Ada alias rather than replacing them.
-- If the old OBS alias was actually registered, remove it using `Virtual-Camera.cmd Remove` as
-  Administrator first. If an independent UnityCapture installation is in use, do not remove it
-  without reviewing its other uses. Stop any legacy Python camera helper before starting Ada.
-- `Start.bat` starts the local server and its managed helper. Pair the phone and explicitly start
-  its camera. The Windows camera output checkbox in Studio is enabled by default; turn it off to
-  keep the video in Studio only. No separate helper terminal is required.
-- In a DirectShow-compatible application, select `Ada PhoneCam`. Close/reopen the target application
-  after installing. `Native-Camera.cmd Status` inspects registrations; actual video and Windows
-  Camera enumeration must be tested on the target Windows PC.
-- `Stop.bat` stops the managed helper with the server. To uninstall the camera, first stop the server
-  and close applications using the camera, then run `Native-Camera.cmd Remove` and approve the UAC
-  prompt. This does not remove the phone pairing, saved profiles, server or OBS.
+1. Stop the server with `stop.bat`. Run `native-camera.cmd install` to compile the
+   helper locally and request UAC for the pinned filter. No Unity, OBS or Python
+   installation is needed. The first filter download needs Internet access.
+2. Re-run this command after upgrading from 0.8.0. Version 2 setup markers verify
+   both the helper executable and source SHA-256; an old marker will not start an
+   outdated helper. `native-camera.cmd status` distinguishes files and integrity.
+3. Run `start.bat`, pair the phone and explicitly press Start camera on the phone.
+   Confirm Studio playback with Windows output OFF first. Then enable Windows
+   camera output in Studio. Setup, helper readiness, frame acceptance and actual
+   camera-client delivery are separate states. The helper acknowledges readiness
+   after checking its registered backend and obtaining its single-instance mutex.
+4. Select Ada PhoneCam in a DirectShow-compatible client. The native target is
+   720p at up to 30 FPS, video only. Windows Camera/Device Manager compatibility
+   is not provided by this backend.
+5. Disabling output stops the helper. Closing or losing Studio expires its lease
+   within six seconds; stale input becomes black within 500 ms while running.
+   Server stop also closes the helper. No native frames are uploaded by default.
+6. To remove: stop Ada, close camera clients, run `native-camera.cmd remove` and
+   approve UAC. Only recognized Ada-owned registrations/files are removed.
+   Phone trust, profiles, HTTPS and OBS remain available.
+
+Setup refuses conflicting UnityCapture registrations and the old OBS-backed Ada
+alias. With the user's consent, `virtual-camera.cmd remove` removes only that
+owned alias; then retry native setup. Do not remove another UnityCapture installation
+without reviewing its users. Setup never silently migrates a conflicting backend.
+
+Both upstream Git blob IDs and SHA-256 are checked before registration/removal:
+
+| File                     | SHA-256                                                            |
+| ------------------------ | ------------------------------------------------------------------ |
+| UnityCaptureFilter64.dll | `72812f5363d8ecb45632253f8c8c888844b1b62e27616f3c8cc21064ccde25e5` |
+| UnityCaptureFilter32.dll | `aa3ebdf03dea7f3aab3dd7b724751f49ed71672256b57c6a19aa6809cabf30ba` |
+
+The DLLs stay under Program Files; the normal server/helper run without elevation.
+The installer checks for reparse points and foreign registrations. License text
+is retained in [third-party notices](THIRD-PARTY-NOTICES.md).
 
 ## Architecture and limits
 

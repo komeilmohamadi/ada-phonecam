@@ -10,7 +10,7 @@ async function check(directory) {
     const file = path.join(directory, entry.name);
     if (entry.isDirectory()) await check(file);
     else {
-      if (/\.(mjs|js)$/.test(file)) {
+      if (/\.(mjs|js|cjs)$/.test(file)) {
         const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
         if (result.status !== 0) {
           console.error(result.stderr);
@@ -18,7 +18,7 @@ async function check(directory) {
         }
       }
       if (
-        /\.(mjs|js|json|md|html|css|ps1|bat|yml)$/.test(file) &&
+        /\.(mjs|js|cjs|cs|json|md|html|css|ps1|bat|yml)$/.test(file) &&
         /[\u0600-\u06ff]/u.test(await readFile(file, 'utf8'))
       ) {
         console.error(`Non-English project text found: ${file}`);

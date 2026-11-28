@@ -82,13 +82,12 @@
       <section id="native-camera" hidden aria-label="Windows camera output">
         <h2>Windows camera output</h2>
         <p>
-          Managed Windows camera preview. No OBS or Python is required. Live video is sent
-          automatically when enabled.
+          Managed Windows camera preview. No OBS or Python is required. Enable output only when
+          needed. This DirectShow preview does not provide a Windows 10 PnP camera.
         </p>
-        <label
-          ><input id="native-enabled" type="checkbox" checked /> Enable Windows camera output</label
-        >
-        <p id="native-status" role="status">Waiting for live phone video.</p>
+        <label><input id="native-enabled" type="checkbox" /> Enable Windows camera output</label>
+        <p id="native-setup-status" role="status">Checking camera installation...</p>
+        <p id="native-status" role="status">Output disabled.</p>
       </section>
       <section id="monitor" aria-label="Connection monitoring">
         <h2>Connection monitoring</h2>

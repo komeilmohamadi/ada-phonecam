@@ -2,7 +2,20 @@
 
 Turn an Android phone into a high-quality webcam for OBS over a local network.
 
-**Current release: stage 8 integration preview (0.8.0).** Includes the HTTPS foundation, QR pairing with optional remembered phone, a phone capture page, direct WebRTC video with optional microphone audio, capability-driven remote camera controls, and configurable video quality targets. Open `/studio` through localhost on the computer. See [streaming setup and validation limits](docs/STREAMING.md) and [camera controls](docs/CAMERA-CONTROLS.md). Real Android playback and physical camera changes remain required device tests. See [quality and latency](docs/QUALITY.md). Open the clean feed from the studio for OBS Window Capture; see [OBS setup](docs/OBS.md). Direct OBS Browser Source is not supported by this shared-stream path. See [monitoring and recovery](docs/STABILITY.md) and the [experimental named Windows camera bridge](docs/VIRTUAL-CAMERA.md), which requires OBS. Stage 7 adds [themes and saved presets](docs/INTERFACE.md) and an [experimental OBS-independent camera path](docs/NATIVE-CAMERA.md) using an external DirectShow filter. The maintenance updates add [camera tuning and LAN diagnostics](docs/CAMERA-TUNING.md) and [remembered phones and full profiles](docs/REMEMBERED-PHONE.md). The 0.8.0 preview integrates [automatic Windows camera setup](docs/NATIVE-CAMERA.md), with no separately installed Python or OBS. Windows Camera compatibility is not yet verified.
+**Current release: stage 8 integration preview (0.9.0).** Includes the HTTPS foundation, QR pairing with optional remembered phone, a phone capture page, direct WebRTC video with optional microphone audio, capability-driven remote camera controls, and configurable video quality targets. Open `/studio` through localhost on the computer. See [streaming setup and validation limits](docs/STREAMING.md) and [camera controls](docs/CAMERA-CONTROLS.md). Real Android playback and physical camera changes remain required device tests. See [quality and latency](docs/QUALITY.md). Open the clean feed from the studio for OBS Window Capture; see [OBS setup](docs/OBS.md). Direct OBS Browser Source is not supported by this shared-stream path. See [monitoring and recovery](docs/STABILITY.md) and the [experimental named Windows camera bridge](docs/VIRTUAL-CAMERA.md), which requires OBS. Stage 7 adds [themes and saved presets](docs/INTERFACE.md) and an [experimental OBS-independent camera path](docs/NATIVE-CAMERA.md) using an external DirectShow filter. The maintenance updates add [camera tuning and LAN diagnostics](docs/CAMERA-TUNING.md) and [remembered phones and full profiles](docs/REMEMBERED-PHONE.md). The 0.9.0 preview includes [optional Windows camera setup](docs/NATIVE-CAMERA.md), with no separately installed Python or OBS. The DirectShow backend does not provide Windows 10 PnP compatibility.
+
+See [0.9.0 changes and validation](docs/RELEASE-0.9.0.md) before upgrading. This remains a Stage 8 preview.
+
+## Windows desktop application
+
+Download the x64 installer from [GitHub Releases](https://github.com/komeilmohamadi/ada-phonecam/releases).
+It bundles the desktop runtime and verified DirectShow filters, registers Ada PhoneCam during setup,
+and adds Start Menu / desktop shortcuts and a Windows uninstaller. No separate browser, Node.js,
+OBS, Python or Unity installation is required on the PC. The phone still uses Android Chrome.
+
+See [desktop installation, migration and updates](docs/DESKTOP.md). The current installer is an
+unsigned Stage 8 preview, not a signed Windows 10 PnP camera driver. Read the limitations before
+sharing it as a production release.
 
 ## Requirements
 
@@ -21,7 +34,7 @@ Turn an Android phone into a high-quality webcam for OBS over a local network.
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\Trust-Certificate.ps1"
    ```
 
-4. Run `Start.bat`. If the optional Windows camera has not been installed, setup is offered once, including the pinned filter download and UAC registration. The server starts in the background and opens `https://localhost:8443`. Restart the browser if it does not yet recognize the trusted certificate.
+4. Run `Start.bat`. Optional camera setup is a separate explicit action: `native-camera.cmd install`. Windows output starts disabled. The server starts in the background and opens `https://localhost:8443`. Restart the browser if it does not yet recognize the trusted certificate.
 5. Use the dashboard to see the LAN addresses and download the public CA certificate. Follow [HTTPS setup](docs/HTTPS.md) before connecting an Android phone.
 6. Run `Stop.bat` to stop only this installation's server.
 
@@ -66,18 +79,18 @@ When a new local address appears, the server reissues its certificate with the e
 ## Development
 
 ```powershell
-npm ci --ignore-scripts
-npm run setup
-npm run dev
+npm.cmd ci --ignore-scripts
+npm.cmd run setup
+npm.cmd run dev
 ```
 
-`npm run dev` runs in the foreground without opening a browser. Use Ctrl+C to stop. `npm start` and `npm stop` use the same background lifecycle as the batch files.
+`npm.cmd run dev` runs in the foreground without opening a browser. Use Ctrl+C to stop. `npm start` and `npm stop` use the same background lifecycle as the batch files.
 
 ```powershell
-npm run check
-npm run format:check
-npm test
-npm audit
+npm.cmd run check
+npm.cmd run format:check
+npm.cmd test
+npm.cmd audit
 ```
 
 Tests cover real TLS requests, certificate trust and renewal, configuration validation, IP selection, host checks, and authenticated local shutdown. See [validation notes](docs/VALIDATION.md) for completed checks and remaining device verification.
@@ -105,4 +118,4 @@ Keep the project in your own Windows user directory or another directory with eq
 
 See the [eight-stage roadmap](docs/ROADMAP.md) and [architecture](docs/ARCHITECTURE.md). All application text, source comments, documentation, and commit messages are in English. No camera quality, frame rate, end-to-end latency, OBS compatibility, or long-session stability claim has been verified in stage 1.
 
-This repository currently has no open-source license grant (`UNLICENSED`). Public visibility alone does not grant reuse rights.
+Ada PhoneCam is free to use, modify and redistribute under the [MIT license](LICENSE). Third-party components retain their own licenses; see [notices](docs/THIRD-PARTY-NOTICES.md).

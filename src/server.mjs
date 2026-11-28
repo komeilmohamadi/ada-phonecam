@@ -38,7 +38,7 @@ try {
   });
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
-  console.log(`Ada PhoneCam 0.8.0 is listening at https://localhost:${config.port}`);
+  console.log(`Ada PhoneCam 0.9.0 is listening at https://localhost:${config.port}`);
   console.log('Stage 8 preview: integrated Windows camera setup and managed output.');
   console.log(
     'Install the local CA certificate before using HTTPS from a phone. See docs/HTTPS.md.',

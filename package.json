@@ -1,8 +1,8 @@
 {
   "name": "ada-phonecam",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
-  "description": "A local-first phone webcam for streaming with OBS.",
+  "description": "Private LAN phone camera and Windows desktop studio.",
   "type": "module",
   "engines": {
     "node": ">=24.0.0"
@@ -15,20 +15,88 @@
     "check": "node scripts/check.mjs",
     "test": "node --test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "desktop": "electron .",
+    "dist:win": "node scripts/prepare-desktop.mjs && electron-builder --win nsis --x64 --publish never"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/komeilmohamadi/ada-phonecam.git"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "dependencies": {
+    "@peculiar/asn1-schema": "3.1.0",
     "@peculiar/x509": "3.1.0",
+    "asn1js": "4.1.0",
     "qrcode": "1.5.4",
     "reflect-metadata": "0.2.2",
     "ws": "8.23.0"
   },
   "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
     "prettier": "3.10.1"
+  },
+  "main": "desktop/main.cjs",
+  "author": "Komeil Mohammadi",
+  "build": {
+    "appId": "com.ada.phonecam",
+    "productName": "Ada PhoneCam",
+    "asar": true,
+    "npmRebuild": false,
+    "directories": {
+      "output": "work/dist",
+      "buildResources": "desktop/build"
+    },
+    "files": [
+      "desktop/main.cjs",
+      "desktop/security.mjs",
+      "src/**/*",
+      "public/**/*",
+      "config.json",
+      "package.json",
+      "LICENSE",
+      "docs/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "scripts",
+        "to": "camera-setup",
+        "filter": [
+          "Managed-Camera.ps1",
+          "AdaCameraBridge.cs"
+        ]
+      },
+      {
+        "from": "work/camera-filters",
+        "to": "camera-filters"
+      },
+      {
+        "from": "docs/THIRD-PARTY-NOTICES.md",
+        "to": "THIRD-PARTY-NOTICES.md"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "artifactName": "Ada-PhoneCam-${version}-Setup-x64.${ext}",
+      "icon": "desktop/build/icon.ico",
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "runAfterFinish": false,
+      "include": "installer.nsh",
+      "deleteAppDataOnUninstall": false,
+      "license": "LICENSE"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "komeilmohamadi",
+      "repo": "ada-phonecam"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "afterPack": "desktop/after-pack.cjs"
   }
 }

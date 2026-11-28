@@ -23,6 +23,10 @@ import {
 } from './camera-controls.js';
 const container = document.getElementById('controls');
 let responseTimer;
+let pendingRequest = null;
+let pendingName = null;
+let qualityDraft = null;
+let draftCamera = null;
 let latest = null,
   commands = Promise.resolve(),
   busy = false;
@@ -99,6 +103,7 @@ async function execute(m) {
       );
       message = 'Full camera profile saved on the phone.';
       document.getElementById('use-profile').checked = true;
+      localStorage.setItem('ada-phonecam.restore-profile.v1', '1');
     } else if (m.name === 'loadFullProfile') {
       message = await startWithProfile();
     } else if (m.name === 'refreshDevices') {
@@ -152,9 +157,13 @@ function command(name, value) {
   container.querySelectorAll('input,select,button').forEach((el) => {
     el.disabled = true;
   });
-  send({ type: 'control', cameraId: latest.id, requestId: crypto.randomUUID(), name, value });
+  pendingRequest = crypto.randomUUID();
+  pendingName = name;
+  send({ type: 'control', cameraId: latest.id, requestId: pendingRequest, name, value });
   clearTimeout(responseTimer);
   responseTimer = setTimeout(() => {
+    pendingRequest = null;
+    pendingName = null;
     render(latest);
     document.getElementById('status').textContent =
       'Camera did not acknowledge the change. Check the phone before retrying.';
@@ -229,12 +238,27 @@ function numericField(name, cap, actual, supported) {
   container.append(group);
 }
 function render(camera) {
+  if (camera && pendingRequest) {
+    latest = camera;
+    return;
+  }
+  const focused = document.activeElement;
+  const editing =
+    camera?.id === latest?.id && focused?.classList.contains('camera-number')
+      ? { id: focused.id, value: focused.value }
+      : null;
+  if (camera?.id !== draftCamera) {
+    qualityDraft = null;
+    draftCamera = camera?.id;
+  }
   clearTimeout(responseTimer);
   latest = camera;
   busy = false;
   container.replaceChildren();
   const summary = document.createElement('p');
   if (!camera) {
+    pendingRequest = null;
+    pendingName = null;
     summary.textContent = 'Start the phone camera to see supported controls.';
     container.append(summary);
     return;
@@ -248,7 +272,7 @@ function render(camera) {
     container.append(label);
   }
   if (camera.quality?.target) {
-    const q = camera.quality.target;
+    const q = qualityDraft ?? camera.quality.target;
     const select = (entries, selected) => {
       const el = document.createElement('select');
       for (const [value, title] of entries) el.add(new Option(title, value));
@@ -297,7 +321,7 @@ function render(camera) {
         ['landscape', 'Landscape'],
         ['portrait', 'Portrait'],
       ],
-      'keep',
+      qualityDraft?.orientation ?? 'keep',
     );
     field('Capture orientation (requested)', orientation);
     field('Frame rate target', fps);
@@ -313,6 +337,13 @@ function render(camera) {
           : Number(bitrate.value),
       codec: codec.value,
     });
+    const rememberDraft = () => {
+      qualityDraft = { ...qualityValue(), orientation: orientation.value };
+    };
+    for (const input of [profile, resolution, fps, bitrate, codec, orientation]) {
+      input.addEventListener('change', rememberDraft);
+      input.addEventListener('input', rememberDraft);
+    }
     const apply = document.createElement('button');
     apply.textContent = 'Apply quality targets';
     apply.onclick = () => {
@@ -330,6 +361,7 @@ function render(camera) {
       profile.value = suggested.profile;
       fps.value = String(suggested.fps);
       setBitrate(suggested.bitrate);
+      rememberDraft();
       document.getElementById('status').textContent =
         'Low Noise targets loaded. Add light and press Apply.';
     };
@@ -364,6 +396,7 @@ function render(camera) {
         fps.value = String(saved.fps);
         setBitrate(saved.bitrate);
         codec.value = saved.codec;
+        rememberDraft();
         note.textContent = 'Preset loaded. Press Apply quality targets to request it.';
       } catch (error) {
         note.textContent = error.message;
@@ -437,6 +470,13 @@ function render(camera) {
   stop.textContent = 'Stop phone camera';
   stop.onclick = () => command('stop', true);
   container.append(stop);
+  if (editing) {
+    const input = document.getElementById(editing.id);
+    if (input && !input.disabled) {
+      input.value = editing.value;
+      input.focus({ preventScroll: true });
+    }
+  }
 }
 if (isPhone) {
   phoneSelector = document.createElement('select');
@@ -475,10 +515,20 @@ if (isPhone) {
   window.addEventListener('signalmessage', (event) => {
     const m = event.detail;
     if (m.type === 'capabilities') render(m.camera);
-    if (m.type === 'control-result') {
+    if (m.type === 'control-result' && m.requestId === pendingRequest) {
+      if (m.ok && ['quality', 'loadFullProfile'].includes(pendingName)) qualityDraft = null;
+      pendingRequest = null;
+      pendingName = null;
+      clearTimeout(responseTimer);
+      render(latest);
       busy = false;
       document.getElementById('status').textContent = m.message;
     }
     if (['left', 'stopped', 'pairing'].includes(m.type)) render(null);
   });
 }
+
+window.addEventListener('pagehide', () => {
+  clearTimeout(responseTimer);
+  pendingRequest = null;
+});

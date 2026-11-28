@@ -16,8 +16,7 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed. Check your Internet connection and try again.' }
   & node scripts/setup.mjs
   if ($LASTEXITCODE -ne 0) { throw 'HTTPS setup failed.' }
-  & (Join-Path (Get-Location) 'Native-Camera.cmd') Ensure
-  if ($LASTEXITCODE -ne 0) { Write-Warning 'Windows camera setup did not finish. Regular streaming is still available.' }
+  Write-Host 'Optional Windows camera: run native-camera.cmd install after setup. Output is off by default.'
 } catch {
   Write-Host ('Installation failed: ' + $_.Exception.Message) -ForegroundColor Red
   exit 1

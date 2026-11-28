@@ -132,7 +132,7 @@ events.append(eventTitle, eventList);
 recovery.after(events);
 function record(message) {
   const item = document.createElement('li');
-  item.textContent = `${new Date().toLocaleTimeString()} — ${message}`;
+  item.textContent = `${new Date().toLocaleTimeString('en-GB')} — ${message}`;
   eventList.prepend(item);
   while (eventList.childElementCount > 20) eventList.lastElementChild.remove();
 }

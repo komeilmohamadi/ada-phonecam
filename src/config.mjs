@@ -5,11 +5,15 @@ import { isIP } from 'node:net';
 
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 
-export async function loadConfig(root = projectRoot, env = process.env) {
+export async function loadConfig(
+  root = projectRoot,
+  env = process.env,
+  localFile = path.join(root, 'config.local.json'),
+) {
   const defaults = JSON.parse(await readFile(path.join(root, 'config.json'), 'utf8'));
   let local = {};
   try {
-    local = JSON.parse(await readFile(path.join(root, 'config.local.json'), 'utf8'));
+    local = JSON.parse(await readFile(localFile, 'utf8'));
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }

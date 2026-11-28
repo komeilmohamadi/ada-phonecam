@@ -7,6 +7,24 @@ if (!isPhone && location.hostname === 'localhost' && location.pathname === '/stu
   const audio = $('feed-audio');
   const status = $('feed-status');
   let viewer = null;
+  const savedKey = 'ada-phonecam.feed-view.v1';
+  try {
+    const saved = normalizeFeedSettings(JSON.parse(localStorage.getItem(savedKey)));
+    $('feed-rotation').value = String(saved.rotation);
+    $('feed-mirror-x').checked = saved.mirrorX;
+    $('feed-mirror-y').checked = saved.mirrorY;
+  } catch {
+    /* Unavailable storage keeps safe defaults. */
+  }
+  for (const id of ['feed-rotation', 'feed-mirror-x', 'feed-mirror-y']) {
+    $(id).addEventListener('change', () => {
+      try {
+        localStorage.setItem(savedKey, JSON.stringify({ ...settings(), audio: false }));
+      } catch {
+        status.textContent = 'View settings could not be saved.';
+      }
+    });
+  }
   $('clean-feed').hidden = false;
 
   function settings() {

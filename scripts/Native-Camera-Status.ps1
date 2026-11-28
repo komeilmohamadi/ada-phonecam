@@ -46,4 +46,14 @@ $helper = Join-Path $project 'runtime\native-camera\AdaCameraBridge.exe'
 $marker = Join-Path $project 'runtime\native-camera\installed.json'
 Write-Host "Managed setup marker: $(Test-Path -LiteralPath $marker)"
 Write-Host "Compiled Ada helper: $(Test-Path -LiteralPath $helper)"
-Write-Host 'Registration does not prove video delivery. Test in a camera client.'
+if (Test-Path -LiteralPath $marker) {
+    try {
+        $setup = Get-Content -LiteralPath $marker -Raw | ConvertFrom-Json
+        $source = Join-Path $PSScriptRoot 'AdaCameraBridge.cs'
+        $valid = $setup.version -eq 2 -and $setup.helperSha256 -eq (Get-FileHash -LiteralPath $helper -Algorithm SHA256).Hash -and $setup.sourceSha256 -eq (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
+        Write-Host "Current helper integrity verified: $valid"
+        if (-not $valid) { Write-Warning 'Run native-camera.cmd install to rebuild the updated helper.' }
+    } catch { Write-Warning 'Setup marker is invalid. Run native-camera.cmd install.' }
+}
+Write-Host 'Output is off until enabled in Studio. Setup, helper readiness and actual video delivery are separate.'
+Write-Host 'DirectShow is not a Windows 10 PnP camera. Registration does not prove client compatibility.'

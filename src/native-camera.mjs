@@ -63,6 +63,7 @@ export function createFrameStore(now = Date.now) {
 export function createNativeCameraHandler() {
   const store = createFrameStore();
   let upload = false;
+  let management;
   const handle = async (request, response, pathname, port, send) => {
     const reply = (status, data = '') => send(response, status, data);
     const host = `localhost:${port}`;
@@ -87,6 +88,23 @@ export function createNativeCameraHandler() {
     if (!browser) {
       request.resume();
       return reply(403);
+    }
+    if (pathname === '/api/native-camera/status' && request.method === 'POST') {
+      request.resume();
+      return reply(
+        200,
+        management?.status() ?? { installed: false, enabled: false, phase: 'unavailable' },
+      );
+    }
+    if (pathname === '/api/native-camera/output') {
+      request.resume();
+      if (request.method === 'POST') return reply((await management?.enable()) ? 204 : 409);
+      if (request.method === 'DELETE') {
+        store.clear();
+        await management?.disable();
+        return reply(204);
+      }
+      return reply(405);
     }
     if (pathname === '/api/native-camera/ready' && request.method === 'POST') {
       request.resume();
@@ -132,6 +150,9 @@ export function createNativeCameraHandler() {
     } finally {
       upload = false;
     }
+  };
+  handle.setManagement = (value) => {
+    management = value;
   };
   handle.managedReader = () => {
     const token = randomBytes(32).toString('hex');

@@ -16,3 +16,9 @@ Each stage should produce runnable code, relevant verification, an English commi
 Priorities: real video latency, actual image quality, long-session stability, sustained frame rate, OBS compatibility, hardware efficiency, easy pairing, then final visual refinement. Stage 1 includes a functional setup interface so local networking can be verified early. The final streaming interface belongs to later stages.
 
 The default capture target will be 1080p60 where supported. Other targets include 480p through 4K, 30/60 FPS, and a 1-150 Mbps bitrate target range. Browser, device, codec, and network limits must remain visible. These values are targets, not guarantees. Portable packaging will be evaluated in stage 8; a standalone EXE is not yet committed as a supported distribution.
+
+## 0.9.0 release gate
+
+Stage 8 now includes a desktop installer preview and verified phone-to-Studio playback.
+Windows 10 PnP/AVStream driver signing, clean-machine distribution tests and sustained
+end-to-end latency measurements remain open. DirectShow registration does not complete them.

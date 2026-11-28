@@ -23,3 +23,7 @@ Thumbs.db
 
 # Downloaded update packages are not source files
 *.ada-update
+
+# Local backups and release archives
+*.bundle
+*.zip
