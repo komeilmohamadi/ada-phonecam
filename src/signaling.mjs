@@ -187,7 +187,13 @@ export function attachSignaling(server, getHosts, getUrls, trustedFile) {
   return {
     close() {
       clearInterval(heartbeat);
-      for (const ws of wss.clients) ws.terminate();
+      for (const ws of wss.clients) {
+        // Give the phone a shutdown reason so it releases media without reconnecting.
+        ws.close(1001, 'Desktop app closed. Reopen the app, then reconnect.');
+        const deadline = setTimeout(() => ws.terminate(), 500);
+        deadline.unref();
+        ws.once('close', () => clearTimeout(deadline));
+      }
       wss.close();
     },
   };

@@ -244,6 +244,8 @@ async function start() {
     backgroundColor: '#101723',
     webPreferences: preferences,
   });
+  // Closing Studio ends the entire session, including any clean-feed windows.
+  mainWindow.on('closed', () => app.quit());
   mainWindow.on('close', () => {
     fs.writeFile(windowSettings, JSON.stringify(mainWindow.getNormalBounds())).catch(() => {});
   });

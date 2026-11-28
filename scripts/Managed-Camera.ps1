@@ -173,7 +173,12 @@ try {
                 if (Test-Path -LiteralPath $dll) {
                     Assert-NoReparse $dll
                     Assert-FilterHash $dll $filter
-                    Remove-Item -LiteralPath $dll
+                    try { Remove-Item -LiteralPath $dll -ErrorAction Stop }
+                    catch {
+                        # A camera client may retain the DLL after COM unregistration.
+                        # Keep the verified binary for a later setup; never weaken its ACL.
+                        Write-Warning "Camera registration removed; $($filter.File) remains in use. Close camera clients before cleanup or restart Windows."
+                    }
                 }
             }
             Write-Host 'Managed Ada PhoneCam filter removed.'

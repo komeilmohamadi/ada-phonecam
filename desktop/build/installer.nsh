@@ -8,6 +8,10 @@
 !macroend
 
 !macro customUnInstall
+  # Upgrades reuse the pinned filters; do not unload a camera used by another client.
+  ${If} ${isUpdated}
+    Goto camera_removed
+  ${EndIf}
   nsExec::ExecToLog '"$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\resources\camera-setup\Managed-Camera.ps1" -Action RemoveFilters'
   Pop $0
   StrCmp $0 "0" camera_removed

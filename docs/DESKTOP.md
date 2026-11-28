@@ -25,7 +25,10 @@ Load Profile control the actual camera profile. Window dimensions and logs are u
 
 Installation registers the camera, but live output remains OFF until explicitly enabled in
 Studio. This separates installed device availability from camera/microphone consent. Closing
-the desktop app closes its server and managed sender. Do not run the legacy server concurrently.
+the main Studio window quits the entire desktop app, including clean-feed windows. It closes
+HTTPS/WebSocket connections and the managed sender. The phone releases camera/microphone
+tracks and waits for an explicit Retry connection after the app is reopened. Saved pairing
+and profiles are retained. Do not run the legacy server concurrently.
 
 ## Updates and removal
 

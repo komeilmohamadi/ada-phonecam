@@ -126,6 +126,14 @@ test('capture keeps the working camera on acquisition failure and discards permi
     await assert.rejects(pending, /Connection lost/);
     assert.equal(late.getTracks()[0].readyState, 'ended');
     assert.equal(app.getMedia(), null);
+    const shutdownMedia = makeMedia('shutdown');
+    acquire = async () => shutdownMedia;
+    await app.capture({});
+    Socket.current.onclose({ code: 1001, reason: 'Desktop app closed.' });
+    assert.equal(shutdownMedia.getTracks()[0].readyState, 'ended');
+    assert.equal(app.getMedia(), null);
+    assert.equal(elements.get('start').disabled, true);
+    assert.equal(elements.get('retry-connection').hidden, false);
   } finally {
     window.dispatchEvent(new Event('pagehide'));
     for (const [name, descriptor] of restore) {

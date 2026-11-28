@@ -81,3 +81,22 @@ First-run camera setup was also tested through a Node parent with an inherited P
 module path. Windows PowerShell could not find Get-FileHash in that environment. Managed setup
 now loads only the built-in modules from its own PSHOME; the same child-process setup then
 compiled the bridge and wrote a valid marker successfully.
+
+## Upgrade repair under validation
+
+A camera client retained the 64-bit filter DLL after unregistration, causing the previous
+uninstaller to abort on file deletion. Updates now retain the existing camera registration.
+Explicit removal verifies ownership and unregisters both filters, while a locked verified DLL
+is retained with a clear close-clients/restart message. The repaired removal script completed
+on the affected host. The revised NSIS installation still requires a final installed upgrade test.
+The Windows CI formatting failure is addressed by pinning CJS checkout line endings to LF.
+The corrected checkout files passed Prettier locally. Final tests in the source test directory
+passed 64/64. These follow-up changes are included in the authorized third maintenance commit;
+the two previously published commits are preserved.
+
+Closing the main Studio window now quits the entire desktop app, including clean-feed
+windows. Signaling closes with code 1001; the phone releases media tracks and waits for
+explicit reconnection. Regression tests verify shutdown closes WebSocket clients and stops
+phone capture. The final packaged application loaded Studio and exited in an isolated
+Windows smoke test; its listening port was closed afterward. README includes creator support
+links for YouTube, Kick and Twitch.

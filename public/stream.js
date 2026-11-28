@@ -485,7 +485,10 @@ function connect() {
     window.dispatchEvent(new CustomEvent('signalmessage', { detail: { type: 'left' } }));
     stopMedia();
     $('start').disabled = true;
-    if (phone && [4001, 4003].includes(event.code)) {
+    if (event.code === 1001) {
+      status('Desktop app closed. Camera stopped. Reopen the app, then Retry connection.');
+      $('retry-connection').hidden = false;
+    } else if (phone && [4001, 4003].includes(event.code)) {
       token = '';
       if (remembered) {
         try {
@@ -497,7 +500,7 @@ function connect() {
       remembered = '';
       status('Pairing expired or revoked. Scan a new QR code.');
     } else status(event.reason || 'Signaling disconnected. Reconnecting...');
-    if (!closed && ![4001, 4003, 4008].includes(event.code)) {
+    if (!closed && ![1001, 4001, 4003, 4008].includes(event.code)) {
       if (retryAttempt < 8) retry = setTimeout(connect, signalRetryDelay(retryAttempt++));
       else {
         status('Reconnect limit reached. Check the server, then Retry connection.');

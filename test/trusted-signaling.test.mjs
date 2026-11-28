@@ -83,4 +83,9 @@ test('remembered phone reconnects after studio refresh and cannot reconnect afte
   const rejectedClose = closed(rejected);
   send(rejected, { type: 'hello', role: 'phone', remembered });
   assert.equal(await rejectedClose, 4003);
+  const waiting = await connect();
+  const shutdown = closed(waiting);
+  signaling.close();
+  assert.equal(await shutdown, 1001);
+  assert.equal(waiting.readyState, WebSocket.CLOSED);
 });
